@@ -55,6 +55,7 @@ api/perangkatupdate.php
 api/proseslogin.php
 api/readkaryawan.php
 api/satupenggunaread.php
+api/satuperangkat.php
 api/updatekaryawan.php
 eslint.config.js
 index.html
@@ -82,6 +83,9 @@ src/pages/login.jsx
 src/pages/pengguna.jsx
 src/pages/penggunacreate.jsx
 src/pages/penggunaupdate.jsx
+src/pages/perangkat.jsx
+src/pages/perangkatcreate.jsx
+src/pages/perangkatupdate.jsx
 src/pages/profil.jsx
 src/pages/services.jsx
 vite.config.js
@@ -89,6 +93,33 @@ vite.config.js
 
 <files>
 This section contains the contents of the repository's files.
+
+<file path=".gitignore">
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+</file>
 
 <file path="api/deletekaryawan.php">
 <?php
@@ -537,6 +568,44 @@ echo json_encode(['STATUS'=>'GAGAL', 'PESAN'=>'MASALAH KONEKSI','DATA'=>[]]);
 ?>
 </file>
 
+<file path="api/satuperangkat.php">
+<?php
+include('koneksi.php');
+
+//saat menggunakan POST
+//$data = json_decode(file_get_contents('php://input'), true);
+$id = $_GET['id'];
+
+$query="SELECT * FROM perangkat WHERE id = ? AND del = 0";
+$stmt = mysqli_prepare($conn, $query);
+
+if ($stmt) {
+    mysqli_stmt_bind_param($stmt, "i", $id);
+    
+    if (mysqli_stmt_execute($stmt)) {
+        $result = mysqli_stmt_get_result($stmt);
+
+        if(mysqli_num_rows($result)>0){
+            $datas = array();
+            while($row = mysqli_fetch_assoc($result)){
+                $datas[]=$row;
+                //echo 'nama'. $row['nama']. '<br>';
+            }
+            echo json_encode(['STATUS'=>'BERHASIL', 'PESAN'=>'','DATA'=>$datas]);
+        }else{
+            // echo 'Data Kosong';
+            echo json_encode(['STATUS'=>'GAGAL','PESAN'=>'DATA KOSONG','DATA'=>[]]);
+        }
+    } else {
+        echo json_encode(['STATUS'=>'GAGAL', 'PESAN'=>'MASALAH KONEKSI','DATA'=>[]]);
+    }
+
+} else {
+echo json_encode(['STATUS'=>'GAGAL', 'PESAN'=>'MASALAH KONEKSI','DATA'=>[]]);
+}
+?>
+</file>
+
 <file path="api/updatekaryawan.php">
 <?php
 include('koneksi.php');
@@ -567,33 +636,6 @@ if ($stmt) {
 }
 
 ?>
-</file>
-
-<file path=".gitignore">
-# Logs
-logs
-*.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
-lerna-debug.log*
-
-node_modules
-dist
-dist-ssr
-*.local
-
-# Editor directories and files
-.vscode/*
-!.vscode/extensions.json
-.idea
-.DS_Store
-*.suo
-*.ntvs*
-*.njsproj
-*.sln
-*.sw?
 </file>
 
 <file path="eslint.config.js">
@@ -634,43 +676,6 @@ export default defineConfig([
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
-</file>
-
-<file path="package.json">
-{
-  "name": "inventarisweb",
-  "private": true,
-  "version": "0.0.0",
-  "type": "module",
-  "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "lint": "eslint .",
-    "preview": "vite preview"
-  },
-  "dependencies": {
-    "@chakra-ui/cli": "^3.33.0",
-    "@chakra-ui/react": "^3.35.0",
-    "@emotion/react": "^11.14.0",
-    "axios": "^1.15.2",
-    "next-themes": "^0.4.6",
-    "react": "^19.2.5",
-    "react-dom": "^19.2.5",
-    "react-icons": "^5.6.0",
-    "react-router-dom": "^7.14.2"
-  },
-  "devDependencies": {
-    "@eslint/js": "^10.0.1",
-    "@types/react": "^19.2.14",
-    "@types/react-dom": "^19.2.3",
-    "@vitejs/plugin-react": "^6.0.1",
-    "eslint": "^10.2.1",
-    "eslint-plugin-react-hooks": "^7.1.1",
-    "eslint-plugin-react-refresh": "^0.5.2",
-    "globals": "^17.5.0",
-    "vite": "^8.0.10"
-  }
-}
 </file>
 
 <file path="public/favicon.svg">
@@ -725,37 +730,6 @@ If you are developing a production application, we recommend using TypeScript wi
 
 <file path="src/App.css">
 
-</file>
-
-<file path="src/App.jsx">
-import { BrowserRouter, Route, Routes } from "react-router-dom";
-import "./App.css";
-import Login from "./pages/login";
-import Dashboard from "./pages/dashboard";
-import Home from "./pages/home";
-import Pengguna from "./pages/pengguna";
-import Profil from "./pages/profil";
-import PenggunaCreate from "./pages/penggunacreate";
-import PenggunaUpdate from "./pages/penggunaupdate";
-
-const App = () => {
-  return (
-    <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<Login />} />
-        <Route path="/dashboard" element={<Dashboard />}>
-          <Route index element={<Home />} />
-          <Route path="pengguna" element={<Pengguna />} />
-          <Route path="pengguna/tambah" element={<PenggunaCreate/>} />
-          <Route path="/dashboard/pengguna/update/:id" element={<PenggunaUpdate/>} />
-          <Route path="profil" element={<Profil />} />
-        </Route>
-      </Routes>
-    </BrowserRouter>
-  );
-};
-
-export default App;
 </file>
 
 <file path="src/assets/react.svg">
@@ -1049,111 +1023,6 @@ const Dashboard = () => {
 export default Dashboard;
 </file>
 
-<file path="src/pages/drawer.jsx">
-import {
-  Box,
-  Button,
-  Center,
-  CloseButton,
-  Drawer,
-  Image,
-  Link,
-  Portal,
-  Text,
-} from "@chakra-ui/react";
-import { useState } from "react";
-import { BiMenu } from "react-icons/bi";
-import { Link as RouterLink } from "react-router-dom";
-
-const MyDrawer = ({ namadrawer, logodrawer }) => {
-  const [open, setOpen] = useState(false);
-
-  return (
-    <Drawer.Root
-      placement="start"
-      open={open}
-      onOpenChange={(e) => setOpen(e.open)}
-    >
-      <Drawer.Trigger asChild>
-        <Button variant="outline" size="sm">
-          <BiMenu />
-        </Button>
-      </Drawer.Trigger>
-      <Portal>
-        <Drawer.Backdrop />
-        <Drawer.Positioner>
-          <Drawer.Content>
-            <Drawer.Header>
-              <Drawer.Title>{namadrawer}</Drawer.Title>
-            </Drawer.Header>
-            <Drawer.Body>
-              <Center>
-                <Image src={logodrawer} width="30dvw" />
-              </Center>
-              <Box
-                display="flex"
-                flexDirection="column"
-                paddingTop="20px"
-                gapY="10px"
-              >
-                <Link
-                  as={RouterLink}
-                  to="/dashboard"
-                  onClick={() => setOpen(false)}
-                  bgColor="blue.100"
-                  color="blackAlpha.800"
-                  padding="10px"
-                  _hover={{ backgroundColor: "blue.400", color: "white" }}
-                  borderRadius="10px"
-                  fontWeight="bold"
-                >
-                  <Text>Menu Dashboard</Text>
-                </Link>
-                <Link
-                  as={RouterLink}
-                  to="pengguna"
-                  onClick={() => setOpen(false)}
-                  bgColor="blue.100"
-                  color="blackAlpha.800"
-                  padding="10px"
-                  _hover={{ backgroundColor: "blue.400", color: "white" }}
-                  borderRadius="10px"
-                  fontWeight="bold"
-                >
-                  <Text>Menu Pengguna</Text>
-                </Link>
-                <Link
-                  as={RouterLink}
-                  to="profil"
-                  onClick={() => setOpen(false)}
-                  bgColor="blue.100"
-                  color="blackAlpha.800"
-                  padding="10px"
-                  _hover={{ backgroundColor: "blue.400", color: "white" }}
-                  borderRadius="10px"
-                  fontWeight="bold"
-                >
-                  <Text>Menu Profil</Text>
-                </Link>
-              </Box>
-            </Drawer.Body>
-            <Drawer.Footer>
-              <Button variant="outline">Cancel</Button>
-              <Button>Save</Button>
-            </Drawer.Footer>
-            <Drawer.CloseTrigger asChild>
-              <CloseButton size="sm" />
-            </Drawer.CloseTrigger>
-          </Drawer.Content>
-        </Drawer.Positioner>
-      </Portal>
-    </Drawer.Root>
-  );
-};
-
-export default MyDrawer;
-</file>
-
 <file path="src/pages/home.jsx">
 import { Box, Text } from "@chakra-ui/react";
 
@@ -1295,6 +1164,525 @@ const Login = () => {
 export default Login;
 </file>
 
+<file path="src/pages/perangkat.jsx">
+import { Box, Button, Dialog, Heading, Portal, Table, Text } from "@chakra-ui/react";
+import axios from "axios";
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+
+const Perangkat = () => {
+  const [user, setUser] = useState([]);
+
+  const selectPerangkat = async () => {
+    const url = "http://localhost/inventarisweb/perangkatread.php";
+    try {
+      const response = await axios.get(url);
+      setUser(response.data["DATA"]);
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
+  useEffect(() => {
+    selectPerangkat();
+  }, []);
+
+
+   const handleHapus = async (id) => {
+    const url = "http://localhost/inventarisweb/perangkatdelete.php";
+    const body = { id : id };
+
+    try{
+      const response = await axios.post(url, body);
+      if  (response.data.STATUS === "BERHASIL") {
+        await selectPerangkat();
+    }
+  }catch (error) {
+    console.log(error);
+  }
+};
+
+  return (
+    <>
+      <Heading size="x1" textAlign="center" padding="10px">
+        Table Perangkat
+      </Heading>
+      <Box padding="10px">
+        <Button as={Link} to="tambah" variant="solid" bgColor="teal">
+          Tambah Pengguna
+        </Button>
+      </Box>
+      <Table.Root>
+        <Table.Header>
+          <Table.Row>
+            <Table.ColumnHeader>id</Table.ColumnHeader>
+            <Table.ColumnHeader>Nama_Perangkat</Table.ColumnHeader>
+            <Table.ColumnHeader>Jenis_Perangkat</Table.ColumnHeader>
+            <Table.ColumnHeader>Posisi</Table.ColumnHeader>
+            <Table.ColumnHeader>Aksi</Table.ColumnHeader>
+          </Table.Row>
+        </Table.Header>
+        <Table.Body>
+          {user.map((item, index) => (
+            <Table.Row key={item.id}>
+              <Table.Cell>{index + 1}</Table.Cell>
+              <Table.Cell>{item.nama_perangkat}</Table.Cell>
+              <Table.Cell>{item.jenis_perangkat}</Table.Cell>
+              <Table.Cell>{item.posisi}</Table.Cell>
+              <Table.Cell>
+                <Button
+                  as={Link}
+                  to={`update/${item.id}`}>
+                  Ubah
+                </Button>
+                <Dialog.Root>
+                  <Dialog.Trigger asChild>
+                    <Button margin="2px" bgColor="red.400">
+                      Hapus
+                    </Button>
+                  </Dialog.Trigger>
+                  <Portal>
+                    <Dialog.Backdrop />
+                    <Dialog.Positioner>
+                      <Dialog.Content>
+                        <Dialog.Header>
+                          <Dialog.Title>Konfirmasi Hapus</Dialog.Title>
+                        </Dialog.Header>
+                        <Dialog.Body>
+                          <Text>
+                            Apakah Anda yakin hapus data {item.nama} ?
+                          </Text>
+                        </Dialog.Body>
+                        <Dialog.Footer>
+                          <Dialog.ActionTrigger asChild>
+                            <Button onClick={()=> {handleHapus(item.id)}}  bgColor="red.500">Hapus</Button>
+                          </Dialog.ActionTrigger>
+                        </Dialog.Footer>
+                      </Dialog.Content>
+                    </Dialog.Positioner>
+                  </Portal>
+                </Dialog.Root>
+              </Table.Cell>
+
+            </Table.Row>
+          ))}
+        </Table.Body>
+      </Table.Root>
+    </>
+  );
+};
+
+export default Perangkat;
+</file>
+
+<file path="src/pages/perangkatcreate.jsx">
+import { Box, Button, Card, CardBody, CardTitle, Input, Text } from "@chakra-ui/react"
+import axios from "axios";
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
+
+const PerangkatCreate = () => {
+    const [nama,setNama] = useState("");
+    const [jenis,setJenis] = useState("");
+    const [posisi,setPosisi] = useState("");
+    const navigate = useNavigate();
+
+    const handleTambah = async () => {
+        const url =  "http://localhost/inventarisweb/perangkatinsert.php";
+        const body = { nama_perangkat: nama, jenis_perangkat:jenis , posisi:posisi};
+
+        try{
+            const response = await axios.post(url,body);
+            if (response.data.STATUS === "BERHASIL") {
+                navigate("/dashboard/perangkat");
+            }else{
+                navigate("/dashboard/perangkat/tambah");
+            }
+        }catch(error){
+            console.log(error);
+        }
+        
+    };
+
+
+
+    return(
+        <>
+         <Box
+         display="flex"
+         flexDirection="column"
+         width="100dvw"
+         height="100dvh"
+         justifyContent="center"
+         alignItems="center">
+            <Card.Root  width="50dvw" shadowColor="bg.emphasized" shadow="lg">
+                <Card.Header>
+                    <CardTitle>
+                        <Text>Form Tambah Perangkat</Text>
+                    </CardTitle>
+                </Card.Header>
+                <CardBody gap="7px">
+                    <Input onChange={(e) => {setNama(e.target.value)}} placeholder="Nama Perangkat" type="text"/>
+                    <Input onChange={(e) => {setJenis(e.target.value)}} placeholder="Jenis Perangkat" type="text"/>
+                    <Input onChange={(e) => {setPosisi(e.target.value)}} placeholder="Posisi" type="text"/>
+                    <Button onClick={()=>{handleTambah()}} backgroundColor="teal" color="white" borderRadius="10px">
+                        <Text>Tambah Perangkat</Text>
+                    </Button>
+                    <Button as={Link} to="/dashboard/perangkat" variant="outline" borderRadius="10px">
+                    <Text>Kembali</Text>
+                    </Button>
+                </CardBody>
+            </Card.Root>
+         </Box>
+        
+        
+        </>
+    )
+}
+
+
+export default PerangkatCreate;
+</file>
+
+<file path="src/pages/perangkatupdate.jsx">
+import { Box, Button, Card, CardBody, CardTitle, Input, Text } from "@chakra-ui/react"
+import axios from "axios";
+import { useEffect, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+import { Link } from "react-router-dom";
+
+const PerangkatUpdate = () => {
+    const [nama,setNama] = useState("");
+    const [jenis,setJenis] = useState("");
+    const [posisi,setPosisi] = useState("");
+    const navigate = useNavigate();
+
+    const {id} = useParams();
+    console.log(id);
+
+    const selectSatuPengguna = async () => {
+        const url = `http://localhost/inventarisweb/satuperangkat.php?id=${id}`;
+     
+    try{
+        const response = await axios.get(url);
+        setNama(response.data["DATA"][0]["nama_perangkat"]);
+        setJenis(response.data["DATA"][0]["jenis_perangkat"]);
+        setPosisi(response.data["DATA"][0]["posisi"]);
+    }catch (error) {
+        console.log(error);
+        }
+    };
+
+    useEffect(() => {
+        selectSatuPengguna();
+    }, []);
+
+    const handleUpdate = async () => {
+        const url =  "http://localhost/inventarisweb/perangkatupdate.php";
+        const body = { nama_perangkat: nama, jenis_perangkat:jenis , posisi:posisi , id:id};
+
+        try{
+            const response = await axios.post(url,body);
+            if (response.data.STATUS === "BERHASIL") {
+                navigate("/dashboard/perangkat");
+            }else{
+                // navigate("/dashboard/pengguna/update");
+            }
+        }catch(error){
+            console.log(error);
+        }
+        
+    };
+
+
+
+    return(
+        <>
+         <Box
+         display="flex"
+         flexDirection="column"
+         width="100dvw"
+         height="100dvh"
+         justifyContent="center"
+         alignItems="center">
+            <Card.Root  width="50dvw" shadowColor="bg.emphasized" shadow="lg">
+                <Card.Header>
+                    <CardTitle>
+                        <Text>Update Perangkat</Text>
+                    </CardTitle>
+                </Card.Header>
+                <CardBody gap="7px">
+                    <Input value={nama} onChange={(e) => {setNama (e.target.value)}} placeholder="Nama Perangkat" type="text"/>
+                    <Input value={jenis} onChange={(e) => {setJenis(e.target.value)}} placeholder="Jenis Perangkat" type="text"/>
+                    <Input value={posisi} onChange={(e) => {setPosisi(e.target.value)}} placeholder="Posisi Perangkat" type="text"/>
+                    <Button onClick={()=>{handleUpdate()}} backgroundColor="teal" color="white" borderRadius="10px">
+                        <Text>Update Perangkat</Text>
+                    </Button>
+                    <Button as={Link} to="/dashboard/perangkat" variant="outline" borderRadius="10px">
+                    <Text>Kembali</Text>
+                    </Button>
+                </CardBody>
+            </Card.Root>
+         </Box>
+        
+        
+        </>
+    )
+}
+
+
+export default PerangkatUpdate;
+</file>
+
+<file path="src/pages/profil.jsx">
+import { Box, Heading, Image, Text } from "@chakra-ui/react";
+import { useEffect, useState } from "react";
+import person from "../assets/icons/person.png";
+
+const Profil = () => {
+  const [nama, setNama] = useState("");
+
+  useEffect(() => {
+      setNama(localStorage.getItem("namaLS"));
+  }, []);
+
+  return (
+    <>
+      <Heading size="2xl" textAlign="center">
+        Profil Saya
+      </Heading>
+      <Box display="flex" flexDirection="row" justifyContent="center">
+        <Image src={person} width="30dvw"/>
+      </Box>
+      <Text fontWeight="bold" textAlign="center" padding="10px">
+        Nama Saya {nama}
+        </Text>
+      <Text fontWeight="bold" textAlign="center" padding="10px">
+        Saya adalah seorang programmer amatir yang suka belajar
+        </Text>
+    </>
+  );
+};
+
+export default Profil;
+</file>
+
+<file path="src/pages/services.jsx">
+import { toaster } from "../components/ui/toaster";
+
+export function TampilPesan(judul, pesan) {
+  return toaster.create({
+    title: judul,
+    description: pesan,
+    duration: 1000,
+  });
+}
+</file>
+
+<file path="vite.config.js">
+import { defineConfig } from 'vite'
+import react from '@vitejs/plugin-react'
+
+// https://vite.dev/config/
+export default defineConfig({
+  plugins: [react()],
+})
+</file>
+
+<file path="package.json">
+{
+  "name": "inventarisweb",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "lint": "eslint .",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@chakra-ui/cli": "^3.33.0",
+    "@chakra-ui/react": "^3.35.0",
+    "@emotion/react": "^11.14.0",
+    "axios": "^1.15.2",
+    "next-themes": "^0.4.6",
+    "react": "^19.2.5",
+    "react-dom": "^19.2.5",
+    "react-icons": "^5.6.0",
+    "react-router-dom": "^7.14.2"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/react": "^19.2.14",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^6.0.1",
+    "eslint": "^10.2.1",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.2",
+    "globals": "^17.5.0",
+    "vite": "^8.0.10"
+  }
+}
+</file>
+
+<file path="src/App.jsx">
+import { BrowserRouter, Route, Routes } from "react-router-dom";
+import "./App.css";
+import Login from "./pages/login";
+import Dashboard from "./pages/dashboard";
+import Home from "./pages/home";
+import Pengguna from "./pages/pengguna";
+import Profil from "./pages/profil";
+import PenggunaCreate from "./pages/penggunacreate";
+import PenggunaUpdate from "./pages/penggunaupdate";
+import Perangkat from "./pages/perangkat";
+import PerangkatCreate from "./pages/perangkatcreate";
+import PerangkatUpdate from "./pages/perangkatupdate";
+
+
+const App = () => {
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<Login />} />
+        <Route path="/dashboard" element={<Dashboard />}>
+          <Route index element={<Home />} />
+          <Route path="pengguna" element={<Pengguna />} />
+          <Route path="pengguna/tambah" element={<PenggunaCreate/>} />
+          <Route path="/dashboard/pengguna/update/:id" element={<PenggunaUpdate/>} />
+          <Route path="profil" element={<Profil />} />
+          <Route path="perangkat" element={<Perangkat />} />
+          <Route path="perangkat/tambah" element={<PerangkatCreate />} />
+          <Route path="/dashboard/perangkat/update/:id" element={<PerangkatUpdate/>} />
+        </Route>
+      </Routes>
+    </BrowserRouter>
+  );
+};
+
+export default App;
+</file>
+
+<file path="src/pages/drawer.jsx">
+import {
+  Box,
+  Button,
+  Center,
+  CloseButton,
+  Drawer,
+  Image,
+  Link,
+  Portal,
+  Text,
+} from "@chakra-ui/react";
+import { useState } from "react";
+import { BiMenu } from "react-icons/bi";
+import { Link as RouterLink } from "react-router-dom";
+
+const MyDrawer = ({ namadrawer, logodrawer }) => {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <Drawer.Root
+      placement="start"
+      open={open}
+      onOpenChange={(e) => setOpen(e.open)}
+    >
+      <Drawer.Trigger asChild>
+        <Button variant="outline" size="sm">
+          <BiMenu />
+        </Button>
+      </Drawer.Trigger>
+      <Portal>
+        <Drawer.Backdrop />
+        <Drawer.Positioner>
+          <Drawer.Content>
+            <Drawer.Header>
+              <Drawer.Title>{namadrawer}</Drawer.Title>
+            </Drawer.Header>
+            <Drawer.Body>
+              <Center>
+                <Image src={logodrawer} width="30dvw" />
+              </Center>
+              <Box
+                display="flex"
+                flexDirection="column"
+                paddingTop="20px"
+                gapY="10px"
+              >
+                <Link
+                  as={RouterLink}
+                  to="/dashboard"
+                  onClick={() => setOpen(false)}
+                  bgColor="blue.100"
+                  color="blackAlpha.800"
+                  padding="10px"
+                  _hover={{ backgroundColor: "blue.400", color: "white" }}
+                  borderRadius="10px"
+                  fontWeight="bold"
+                >
+                  <Text>Menu Dashboard</Text>
+                </Link>
+                <Link
+                  as={RouterLink}
+                  to="pengguna"
+                  onClick={() => setOpen(false)}
+                  bgColor="blue.100"
+                  color="blackAlpha.800"
+                  padding="10px"
+                  _hover={{ backgroundColor: "blue.400", color: "white" }}
+                  borderRadius="10px"
+                  fontWeight="bold"
+                >
+                  <Text>Menu Pengguna</Text>
+                </Link>
+                <Link
+                  as={RouterLink}
+                  to="profil"
+                  onClick={() => setOpen(false)}
+                  bgColor="blue.100"
+                  color="blackAlpha.800"
+                  padding="10px"
+                  _hover={{ backgroundColor: "blue.400", color: "white" }}
+                  borderRadius="10px"
+                  fontWeight="bold"
+                >
+                  <Text>Menu Profil</Text>
+                </Link>
+                <Link
+                  as={RouterLink}
+                  to="perangkat"
+                  onClick={() => setOpen(false)}
+                  bgColor="blue.100"
+                  color="blackAlpha.800"
+                  padding="10px"
+                  _hover={{ backgroundColor: "blue.400", color: "white" }}
+                  borderRadius="10px"
+                  fontWeight="bold"
+                >
+                  <Text>Menu Perangkat</Text>
+                </Link>
+              </Box>
+            </Drawer.Body>
+            <Drawer.Footer>
+              <Button variant="outline">Cancel</Button>
+              <Button>Save</Button>
+            </Drawer.Footer>
+            <Drawer.CloseTrigger asChild>
+              <CloseButton size="sm" />
+            </Drawer.CloseTrigger>
+          </Drawer.Content>
+        </Drawer.Positioner>
+      </Portal>
+    </Drawer.Root>
+  );
+};
+
+export default MyDrawer;
+</file>
+
 <file path="src/pages/pengguna.jsx">
 import { Box, Button, Dialog, Heading, Portal, Table, Text } from "@chakra-ui/react";
 import axios from "axios";
@@ -1317,6 +1705,20 @@ const Pengguna = () => {
   useEffect(() => {
     selectPengguna();
   }, []);
+
+  const handleHapus = async (id) => {
+    const url = "http://localhost/inventarisweb/deletekaryawan.php";
+    const body = { id_karyawan: id };
+
+    try{
+      const response = await axios.post(url, body);
+      if  (response.data.STATUS === "BERHASIL") {
+        await selectPengguna();
+    }
+  }catch (error) {
+    console.log(error);
+  }
+};
 
 
   return (
@@ -1349,7 +1751,7 @@ const Pengguna = () => {
               <Table.Cell>
                 <Button
                   as={Link}
-                  to={`update/${item.id}`}>
+                  to={`update/${item.idKaryawan}`}>
                   Ubah
                 </Button>
                 <Dialog.Root>
@@ -1372,7 +1774,7 @@ const Pengguna = () => {
                         </Dialog.Body>
                         <Dialog.Footer>
                           <Dialog.ActionTrigger asChild>
-                            <Button bgColor="red.500">Hapus</Button>
+                            <Button onClick={()=> {handleHapus(item.idKaryawan)}}  bgColor="red.500">Hapus</Button>
                           </Dialog.ActionTrigger>
                         </Dialog.Footer>
                       </Dialog.Content>
@@ -1400,14 +1802,14 @@ import { useNavigate } from "react-router-dom";
 import { Link } from "react-router-dom";
 
 const PenggunaCreate = () => {
-    const [username,setUsername] = useState("");
-    const [password,setPassword] = useState("");
     const [nama,setNama] = useState("");
+    const [jabatan,setJabatan] = useState("");
+    const [posisi,setPosisi] = useState("");
     const navigate = useNavigate();
 
     const handleTambah = async () => {
-        const url =  "http://localhost/inventarisweb/penggunainsert.php";
-        const body = { username: username, password:password , nama:nama};
+        const url =  "http://localhost/inventarisweb/insertkaryawan.php";
+        const body = { nama_karyawan: nama, jabatan_karyawan:jabatan , posisi_karyawan:posisi};
 
         try{
             const response = await axios.post(url,body);
@@ -1440,9 +1842,9 @@ const PenggunaCreate = () => {
                     </CardTitle>
                 </Card.Header>
                 <CardBody gap="7px">
-                    <Input onChange={(e) => {setUsername(e.target.value)}} placeholder="Username" type="text"/>
-                    <Input onChange={(e) => {setPassword(e.target.value)}} placeholder="Password" type="password"/>
-                    <Input onChange={(e) => {setNama(e.target.value)}} placeholder="Nama" type="text"/>
+                    <Input onChange={(e) => {setNama(e.target.value)}} placeholder="Username" type="text"/>
+                    <Input onChange={(e) => {setJabatan(e.target.value)}} placeholder="Jabatan" type="text"/>
+                    <Input onChange={(e) => {setPosisi(e.target.value)}} placeholder="Posisi" type="text"/>
                     <Button onClick={()=>{handleTambah()}} backgroundColor="teal" color="white" borderRadius="10px">
                         <Text>Tambah Pengguna</Text>
                     </Button>
@@ -1550,61 +1952,6 @@ const PenggunaUpdate = () => {
 
 
 export default PenggunaUpdate;
-</file>
-
-<file path="src/pages/profil.jsx">
-import { Box, Heading, Image, Text } from "@chakra-ui/react";
-import { useEffect, useState } from "react";
-import person from "../assets/icons/person.png";
-
-const Profil = () => {
-  const [nama, setNama] = useState("");
-
-  useEffect(() => {
-      setNama(localStorage.getItem("namaLS"));
-  }, []);
-
-  return (
-    <>
-      <Heading size="2xl" textAlign="center">
-        Profil Saya
-      </Heading>
-      <Box display="flex" flexDirection="row" justifyContent="center">
-        <Image src={person} width="30dvw"/>
-      </Box>
-      <Text fontWeight="bold" textAlign="center" padding="10px">
-        Nama Saya {nama}
-        </Text>
-      <Text fontWeight="bold" textAlign="center" padding="10px">
-        Saya adalah seorang programmer amatir yang suka belajar
-        </Text>
-    </>
-  );
-};
-
-export default Profil;
-</file>
-
-<file path="src/pages/services.jsx">
-import { toaster } from "../components/ui/toaster";
-
-export function TampilPesan(judul, pesan) {
-  return toaster.create({
-    title: judul,
-    description: pesan,
-    duration: 1000,
-  });
-}
-</file>
-
-<file path="vite.config.js">
-import { defineConfig } from 'vite'
-import react from '@vitejs/plugin-react'
-
-// https://vite.dev/config/
-export default defineConfig({
-  plugins: [react()],
-})
 </file>
 
 </files>
