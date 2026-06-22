@@ -5,9 +5,9 @@ import { useNavigate, useParams } from "react-router-dom";
 import { Link } from "react-router-dom";
 
 const PenggunaUpdate = () => {
-    const [username,setUsername] = useState("");
-    const [password,setPassword] = useState("");
     const [nama,setNama] = useState("");
+    const [jabatan,setJabatan] = useState("");
+    const [posisi,setPosisi] = useState("");
     const navigate = useNavigate();
 
     const {id} = useParams();
@@ -18,9 +18,9 @@ const PenggunaUpdate = () => {
      
     try{
         const response = await axios.get(url);
-        setNama(response.data["DATA"][0]["nama"]);
-        setUsername(response.data["DATA"][0]["username"]);
-        setPassword(response.data["DATA"][0]["password"]);
+        setNama(response.data["DATA"][0]["namaKaryawan"]);
+        setJabatan(response.data["DATA"][0]["jabatanKaryawan"]);
+        setPosisi(response.data["DATA"][0]["posisiKaryawan"]);
     }catch (error) {
         console.log(error);
         }
@@ -28,11 +28,11 @@ const PenggunaUpdate = () => {
 
     useEffect(() => {
         selectSatuPengguna();
-    })
+    }, []);
 
     const handleUpdate = async () => {
-        const url =  "http://localhost/inventarisweb/penggunaupdate.php";
-        const body = { username: username, password:password , nama:nama , id:id};
+        const url =  "http://localhost/inventarisweb/updatekaryawan.php";
+        const body = { nama_karyawan: nama, jabatan_karyawan:jabatan , posisi_karyawan:posisi , id_karyawan:id};
 
         try{
             const response = await axios.post(url,body);
@@ -65,9 +65,9 @@ const PenggunaUpdate = () => {
                     </CardTitle>
                 </Card.Header>
                 <CardBody gap="7px">
-                    <Input onChange={(e) => {setUsername(e.target.value)}} placeholder="Username" type="text"/>
-                    <Input onChange={(e) => {setPassword(e.target.value)}} placeholder="Password" type="password"/>
-                    <Input onChange={(e) => {setNama(e.target.value)}} placeholder="Nama" type="text"/>
+                    <Input value={nama} onChange={(e) => {setNama (e.target.value)}} placeholder="Nama Karyawan" type="text"/>
+                    <Input value={posisi} onChange={(e) => {setPosisi(e.target.value)}} placeholder="Posisi" type="text"/>
+                    <Input value={jabatan} onChange={(e) => {setJabatan(e.target.value)}} placeholder="Jabatan" type="text"/>
                     <Button onClick={()=>{handleUpdate()}} backgroundColor="teal" color="white" borderRadius="10px">
                         <Text>Update Pengguna</Text>
                     </Button>

@@ -5,14 +5,14 @@ import { useNavigate } from "react-router-dom";
 import { Link } from "react-router-dom";
 
 const PenggunaCreate = () => {
-    const [username,setUsername] = useState("");
-    const [password,setPassword] = useState("");
     const [nama,setNama] = useState("");
+    const [jabatan,setJabatan] = useState("");
+    const [posisi,setPosisi] = useState("");
     const navigate = useNavigate();
 
     const handleTambah = async () => {
-        const url =  "http://localhost/inventarisweb/penggunainsert.php";
-        const body = { username: username, password:password , nama:nama};
+        const url =  "http://localhost/inventarisweb/insertkaryawan.php";
+        const body = { nama_karyawan: nama, jabatan_karyawan:jabatan , posisi_karyawan:posisi};
 
         try{
             const response = await axios.post(url,body);
@@ -45,9 +45,9 @@ const PenggunaCreate = () => {
                     </CardTitle>
                 </Card.Header>
                 <CardBody gap="7px">
-                    <Input onChange={(e) => {setUsername(e.target.value)}} placeholder="Username" type="text"/>
-                    <Input onChange={(e) => {setPassword(e.target.value)}} placeholder="Password" type="password"/>
-                    <Input onChange={(e) => {setNama(e.target.value)}} placeholder="Nama" type="text"/>
+                    <Input onChange={(e) => {setNama(e.target.value)}} placeholder="Username" type="text"/>
+                    <Input onChange={(e) => {setJabatan(e.target.value)}} placeholder="Jabatan" type="text"/>
+                    <Input onChange={(e) => {setPosisi(e.target.value)}} placeholder="Posisi" type="text"/>
                     <Button onClick={()=>{handleTambah()}} backgroundColor="teal" color="white" borderRadius="10px">
                         <Text>Tambah Pengguna</Text>
                     </Button>
